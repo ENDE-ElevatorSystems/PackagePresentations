@@ -22,6 +22,42 @@ dc-if{display:contents}
 .ed-shine::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;animation:edShine 4s ease-in-out infinite}
 .ed-ray{animation:edPulse 3.5s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.ed-shine::after,.ed-ray{animation:none}}
+
+/* ---------- motion (only when the user allows it) ---------- */
+@media (prefers-reduced-motion: no-preference){
+  :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+  /* scroll reveal */
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease-out),transform .7s var(--ease-out);transition-delay:var(--d,0ms)}
+  .rv.rv-pop{transform:scale(.85)}
+  .rv.rv-left{transform:translateX(-14px)}
+  .rv.in{opacity:1;transform:none}
+  /* screen change */
+  @keyframes edScreenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .screen-in{animation:edScreenIn .45s var(--ease-out) both}
+  /* header ornaments + logo */
+  @keyframes edLineL{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+  @keyframes edLogo{from{opacity:0;transform:translateY(-6px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  .hd-l svg{transform-origin:100% 50%;animation:edLineL .9s var(--ease-out) .15s both}
+  .hd-r svg{transform-origin:0 50%;animation:edLineL .9s var(--ease-out) .15s both}
+  .hd-logo{animation:edLogo .8s var(--ease-out) both}
+  /* hero phone float + glow */
+  @keyframes edFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-.6deg)}}
+  .float{animation:edFloat 5.5s ease-in-out infinite;will-change:transform}
+  /* sticky CTA */
+  @keyframes edCta{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+  .cta-in{animation:edCta .7s var(--ease-out) .5s both}
+  /* tab pill slide */
+  .pill-move{transition:transform .42s var(--ease-spring)}
+  /* tap feedback */
+  main button,main a{transition:transform .18s var(--ease-out),filter .18s,background-color .25s,color .25s}
+  main button:active,main a:active{transform:scale(.97)}
+  /* accordion */
+  @keyframes edOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .acc-open{animation:edOpen .35s var(--ease-out) both}
+  /* numbered badges pulse once when revealed */
+  @keyframes edBadge{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .rv.in .badge-pop{animation:edBadge .55s var(--ease-spring) calc(var(--d,0ms) + 120ms) both}
+}
 </style>
 </head>
 <body>
@@ -2203,13 +2239,149 @@ dc-if{display:contents}
     history.replaceState(null, '', u);
   }
 
+  // ---------- motion ----------
+  var motion = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && 'IntersectionObserver' in window;
+  var io = null;
+
+  function mark(el, type) {
+    if (!el || el.hasAttribute('data-rv')) return;
+    el.setAttribute('data-rv', type || '');
+    el.classList.add('rv');
+    if (type) el.classList.add(type);
+    io.observe(el);
+  }
+  // Reset reveal state inside a container that is about to be shown.
+  function arm(container) {
+    if (!motion) return;
+    container.querySelectorAll('[data-rv]').forEach(function (el) {
+      el.classList.remove('in');
+      el.classList.add('rv');
+      var t = el.getAttribute('data-rv'); if (t) el.classList.add(t);
+    });
+  }
+  function markList(box) {
+    Array.prototype.forEach.call(box.children, function (c) {
+      var st = c.getAttribute('style') || '';
+      if (c.children.length >= 3 && /flex-direction:\s*column/.test(st)) {
+        Array.prototype.forEach.call(c.children, function (x) { mark(x, 'rv-left'); });
+      } else mark(c);
+    });
+  }
+
+  function setupMotion() {
+    io = new IntersectionObserver(function (entries) {
+      var vis = entries.filter(function (e) { return e.isIntersecting && e.target.classList.contains('rv') && !e.target.classList.contains('in'); })
+        .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+      vis.forEach(function (e, i) {
+        var el = e.target, d = Math.min(i * 70, 490);
+        el.style.setProperty('--d', d + 'ms');
+        el.classList.add('in');
+        // drop the reveal classes once done so tap feedback isn't delayed
+        clearTimeout(el._rvT);
+        el._rvT = setTimeout(function () {
+          if (!el.classList.contains('in')) return;
+          el.classList.remove('rv', 'in', 'rv-pop', 'rv-left');
+          el.style.removeProperty('--d');
+        }, d + 900);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+
+    document.querySelectorAll('main').forEach(function (main) {
+      main.querySelectorAll('dc-if[data-if^="is_"] > div:first-child').forEach(function (R) {
+        var kids = Array.prototype.slice.call(R.children);
+        // header: ornament lines draw in, logo fades in
+        var row = kids[0] && kids[0].firstElementChild;
+        if (row && row.children.length === 3) {
+          row.children[0].classList.add('hd-l');
+          row.children[1].classList.add('hd-logo');
+          row.children[2].classList.add('hd-r');
+        }
+        kids.slice(2).forEach(function (k, i) {
+          if (i === 0) { // hero card
+            mark(k);
+            Array.prototype.forEach.call(k.querySelectorAll('h1, h1 ~ p, span[style*="align-self: flex-start"]'), function (x) { mark(x); });
+            k.querySelectorAll('div[style*="flex-wrap: wrap"] > *').forEach(function (x) { mark(x, 'rv-pop'); });
+            var shot = k.querySelector('img[width="480"]');
+            if (shot && shot.parentElement) shot.parentElement.classList.add('float');
+            return;
+          }
+          mark(k);
+          if (k.tagName === 'SECTION' && k.children.length > 3) {
+            Array.prototype.forEach.call(k.children, function (c, j) { if (j > 0) mark(c, j === 1 ? '' : 'rv-left'); });
+          }
+          k.querySelectorAll('div[style*="grid-template-columns"] > *').forEach(function (x) { if (!x.querySelector('[data-rv]')) mark(x, 'rv-pop'); });
+        });
+      });
+      // accordion bodies
+      main.querySelectorAll('dc-if[data-if^="o"] > div').forEach(markList);
+      // numbered badges
+      main.querySelectorAll('section span').forEach(function (s) {
+        if (!s.children.length && /^0\d$/.test(s.textContent.trim())) s.classList.add('badge-pop');
+      });
+      // footer
+      main.querySelectorAll('footer').forEach(function (f) {
+        Array.prototype.forEach.call(f.children, function (c) {
+          if (c.children.length >= 3) Array.prototype.forEach.call(c.children, function (x) { mark(x); });
+          else mark(c);
+        });
+      });
+      // sticky call-to-action slides up
+      main.querySelectorAll('div[style*="position: sticky"]').forEach(function (s) { s.classList.add('cta-in'); });
+    });
+  }
+
+  // slide the gold tab pill from the old tab to the new one
+  function slidePill(oldX) {
+    if (!motion || oldX == null) return;
+    var pill = active().querySelector('dc-if[data-if="is_' + screen + '"] nav [aria-current]');
+    if (!pill) return;
+    var dx = oldX - pill.getBoundingClientRect().left;
+    if (!dx) return;
+    pill.classList.remove('pill-move');
+    pill.style.transform = 'translateX(' + dx + 'px)';
+    pill.getBoundingClientRect();
+    pill.classList.add('pill-move');
+    pill.style.transform = '';
+  }
+
+  var busy = false;
   document.addEventListener('click', function (ev) {
+    var root = active();
     var go = ev.target.closest('[data-go]');
-    if (go) { screen = go.getAttribute('data-go'); render(); syncUrl(); window.scrollTo(0, 0); return; }
+    if (go) {
+      var next = go.getAttribute('data-go');
+      if (next === screen) return;
+      var oldPill = root.querySelector('dc-if[data-if="is_' + screen + '"] nav [aria-current]');
+      var oldX = oldPill ? oldPill.getBoundingClientRect().left : null;
+      var incoming = root.querySelector('dc-if[data-if="is_' + next + '"]');
+      if (incoming) arm(incoming);
+      screen = next; render(); syncUrl(); window.scrollTo(0, 0);
+      slidePill(oldX);
+      return;
+    }
     var tg = ev.target.closest('[data-toggle]');
-    if (tg) { var k = tg.getAttribute('data-toggle'); open[k] = !isOpen(k); render(); }
+    if (tg) {
+      if (busy) return;
+      var k = tg.getAttribute('data-toggle');
+      var box = root.querySelector('dc-if[data-if="o' + k + '"]');
+      var body = box && box.firstElementChild;
+      if (isOpen(k)) {
+        if (motion && body && body.animate) {
+          busy = true;
+          var rot = root.querySelector('[data-rot="' + k + '"]');
+          if (rot) rot.style.transform = 'rotate(90deg)';
+          body.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 170, easing: 'ease-in' })
+            .onfinish = function () { open[k] = false; busy = false; render(); };
+        } else { open[k] = false; render(); }
+      } else {
+        if (box) arm(box);
+        open[k] = true; render();
+        if (motion && body) { body.classList.remove('acc-open'); body.getBoundingClientRect(); body.classList.add('acc-open'); }
+      }
+    }
   });
-  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (themeParam === 'auto') render(); });
+  if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (themeParam === 'auto') { arm(active()); render(); } });
+  if (motion) setupMotion();
   render();
 })();
 </script>
