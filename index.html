@@ -2203,9 +2203,11 @@ dc-if{display:contents}
 </footer>
 </dc-if>
 </main>
+<script src="js/i18n.js"></script>
 <script>
 (function () {
   // URL params:
+  //   lang    = ka | en | ru                   (default: ka)
   //   theme   = light | dark | auto            (default: light)
   //   package = econom | premium | luxury | compare   (also e|p|l|c; alias: mode)
   //   expand  = 1  → open every accordion section
@@ -2217,6 +2219,29 @@ dc-if{display:contents}
   var expandAll = /^(1|true|yes)$/i.test(q.get('expand') || '');
   var open = {};
   var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  // ---------- language ----------
+  var LANG = { ka: 'ka', ge: 'ka', geo: 'ka', en: 'en', eng: 'en', ru: 'ru', rus: 'ru' };
+  var lang = LANG[(q.get('lang') || '').toLowerCase()] || 'ka';
+  function translate() {
+    var col = { en: 0, ru: 1 }[lang], dict = window.ED_I18N;
+    if (col == null || !dict) return;
+    function tr(str, strong) {
+      var key = str.trim(), v = key && ((strong && dict['<strong>' + key]) || dict[key]);
+      return v ? str.replace(key, v[col]) : str;
+    }
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) {
+      var t = tr(n.nodeValue, n.parentNode.tagName === 'STRONG');
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+    document.querySelectorAll('[alt],[aria-label],[title]').forEach(function (el) {
+      ['alt', 'aria-label', 'title'].forEach(function (a) { if (el.hasAttribute(a)) el.setAttribute(a, tr(el.getAttribute(a))); });
+    });
+    document.title = tr(document.title);
+  }
+  document.documentElement.setAttribute('lang', lang);
+  translate();
 
   function isOpen(key) { return key in open ? open[key] : expandAll; }
   function theme() { return themeParam === 'auto' ? (mq && mq.matches ? 'dark' : 'light') : (themeParam === 'dark' ? 'dark' : 'light'); }
