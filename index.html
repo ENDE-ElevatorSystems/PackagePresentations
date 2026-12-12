@@ -20,6 +20,9 @@ html[data-theme="dark"],html[data-theme="dark"] body{background:var(--footer-bg-
 body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 main[hidden],dc-if[hidden]{display:none!important}
 dc-if{display:contents}
+/* sticky top: logo bar + package switcher */
+dc-if[data-if^="is_"] > div:first-child > div:first-child{position:sticky;top:0;z-index:7}
+dc-if[data-if^="is_"] > div:first-child > div:nth-child(2){position:sticky;top:60px;z-index:6;background:inherit;padding-bottom:12px;margin-bottom:-12px}
 @keyframes edShine{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
 @keyframes edPulse{0%,100%{opacity:.7}50%{opacity:1}}
 .ed-shine{position:relative!important;overflow:hidden!important;isolation:isolate}
