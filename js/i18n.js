@@ -1,6 +1,6 @@
-// Translations for the packages page.
+// Translations for the packages page and the service pages.
 // The page is written in Georgian (ka). Each key below is a Georgian string exactly as it
-// appears in index.html (trimmed); the value is [English, Russian].
+// appears in index.html or a service page (trimmed); the value is [English, Russian].
 // To change a translation, edit the value. To add a new string, copy its Georgian text as the key.
 // A key starting with "<strong>" applies only to text inside a <strong> tag (for words used both
 // mid-sentence and on their own); it wins over the plain key.
@@ -228,5 +228,47 @@ window.ED_I18N = {
   "ENDEAL აპლიკაცია — კორპუსი": ["ENDEAL app — Building", "Приложение ENDEAL — Дом"],
   "ENDEAL აპლიკაცია — ჩატები": ["ENDEAL app — Chats", "Приложение ENDEAL — Чаты"],
   "ENDEAL — საქართველოს რუკის სილუეტში ტელეანძა, ქართლის დედა, ლიფტი და ეკლესია": ["ENDEAL — a TV tower, the Mother of Georgia statue, a lift and a church inside the outline of Georgia", "ENDEAL — телебашня, «Мать Грузии», лифт и церковь в силуэте карты Грузии"],
-  "ENDEAL — მომსახურების პაკეტები": ["ENDEAL — Service packages", "ENDEAL — Пакеты услуг"]
+  "ENDEAL — მომსახურების პაკეტები": ["ENDEAL — Service packages", "ENDEAL — Пакеты услуг"],
+
+  // ---------- services (plumbing.html, electrical.html, cleaning.html) ----------
+  "ENDEAL — სანტექნიკის მომსახურება": ["ENDEAL — Plumbing service", "ENDEAL — Услуги сантехника"],
+  "ENDEAL — ელექტროსისტემის მომსახურება": ["ENDEAL — Electrical service", "ENDEAL — Услуги электрика"],
+  "ENDEAL — დალაგების მომსახურება": ["ENDEAL — Cleaning service", "ENDEAL — Услуги уборки"],
+  "სერვისები": ["Services", "Услуги"],
+  "სანტექნიკა": ["Plumbing", "Сантехника"],
+  "ელექტრო": ["Electrical", "Электрика"],
+  "დალაგება": ["Cleaning", "Уборка"],
+  "30%-იანი ფასდაკლებით": ["30% off", "Скидка 30%"],
+  "რას მოიცავს მომსახურება": ["What the service includes", "Что входит в услугу"],
+  "როგორ მუშაობს": ["How it works", "Как это работает"],
+  "ფასი და ფასდაკლება": ["Price and discount", "Цена и скидка"],
+  "მომსახურება 30%-იანი ფასდაკლებით": ["The service at 30% off", "Услуга со скидкой 30%"],
+  "ფასი დამოკიდებულია სამუშაოს მოცულობაზე და დაზუსტდება ოსტატთან შეთანხმებისას. [ფასდაკლების პირობები და ვადა]": ["The price depends on the amount of work and is confirmed when you agree on the job with the technician. [Discount terms and period]", "Цена зависит от объёма работ и уточняется при согласовании с мастером. [Условия и срок скидки]"],
+  "დაგვიკავშირდით ღილაკით ან ჩვენს ვებგვერდზე": ["Contact us with the button or on our website", "Свяжитесь с нами по кнопке или на нашем сайте"],
+  "შევათანხმებთ თქვენთვის მოსახერხებელ დროს": ["We agree on a time that suits you", "Согласуем удобное для вас время"],
+  // plumbing
+  "სანტექნიკის მომსახურება": ["Plumbing service", "Услуги сантехника"],
+  "ონკანები, მილები და კანალიზაცია — ოსტატი თქვენს ბინაში": ["Taps, pipes and drains — a technician at your flat", "Краны, трубы и канализация — мастер у вас в квартире"],
+  "ონკანების შეკეთება და შეცვლა": ["Repairing and replacing taps", "Ремонт и замена кранов"],
+  "მილების შეკეთება და გაჟონვის აღმოფხვრა": ["Repairing pipes and fixing leaks", "Ремонт труб и устранение протечек"],
+  "კანალიზაციის გაწმენდა და შეკეთება": ["Clearing and repairing drains", "Прочистка и ремонт канализации"],
+  "ოსტატი მოვა თქვენს ბინაში და შეასრულებს სამუშაოს": ["A technician comes to your flat and does the work", "Мастер приедет к вам в квартиру и выполнит работу"],
+  "ოსტატის გამოძახება": ["Call a technician", "Вызвать мастера"],
+  // electrical
+  "ელექტროსისტემის მომსახურება": ["Electrical service", "Услуги электрика"],
+  "როზეტები, ჩამრთველები, გაყვანილობა და ელექტროფარი": ["Sockets, switches, wiring and the electrical panel", "Розетки, выключатели, проводка и электрощит"],
+  "როზეტებისა და ჩამრთველების შეკეთება და მონტაჟი": ["Repairing and installing sockets and switches", "Ремонт и монтаж розеток и выключателей"],
+  "გაყვანილობის შემოწმება და შეკეთება": ["Checking and repairing wiring", "Проверка и ремонт проводки"],
+  "ელექტროფარის მომსახურება": ["Electrical panel servicing", "Обслуживание электрощита"],
+  "ელექტრიკოსი მოვა თქვენს ბინაში და შეასრულებს სამუშაოს": ["An electrician comes to your flat and does the work", "Электрик приедет к вам в квартиру и выполнит работу"],
+  "ელექტრიკოსის გამოძახება": ["Call an electrician", "Вызвать электрика"],
+  // cleaning
+  "დალაგების მომსახურება": ["Cleaning service", "Услуги уборки"],
+  "ბინის დალაგება მაშინ, როცა თქვენთვის მოსახერხებელია": ["Flat cleaning whenever it suits you", "Уборка квартиры, когда вам удобно"],
+  "ბინის დალაგება": ["Flat cleaning", "Уборка квартиры"],
+  "თქვენთვის მოსახერხებელ დღესა და საათზე": ["On the day and at the time that suit you", "В удобный для вас день и час"],
+  "დაჯავშნეთ ღილაკით ან ჩვენს ვებგვერდზე": ["Book with the button or on our website", "Забронируйте по кнопке или на нашем сайте"],
+  "შევათანხმებთ თქვენთვის მოსახერხებელ დღესა და საათს": ["We agree on a day and time that suit you", "Согласуем удобные для вас день и время"],
+  "დამლაგებელი მოვა თქვენს ბინაში": ["A cleaner comes to your flat", "Специалист по уборке приедет к вам в квартиру"],
+  "დალაგების დაჯავშნა": ["Book a cleaning", "Заказать уборку"]
 };

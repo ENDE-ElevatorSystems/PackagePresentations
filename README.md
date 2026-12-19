@@ -22,9 +22,21 @@ index.html?lang=en&package=premium
 
 When someone taps a package tab, the `package` value in the URL changes to match, so the current link can be shared.
 
+## Service pages
+
+Each service has its own page:
+
+| Page              | Service    |
+|-------------------|------------|
+| `plumbing.html`   | Plumbing   |
+| `electrical.html` | Electrical |
+| `cleaning.html`   | Cleaning   |
+
+They take the same `lang`, `theme` and `expand` parameters as `index.html` (there is no `package`). The tabs at the top link between the three pages and keep those parameters, for example `electrical.html?lang=en&theme=dark`. Their script is `js/service.js`; every page shares `css/page.css`.
+
 ## Translations
 
-The page is written in Georgian. English and Russian text lives in `js/i18n.js`: each key is a Georgian string from `index.html` and its value is `[English, Russian]`. When `lang` is `en` or `ru`, the page swaps every matching text node, plus `alt`, `aria-label` and `title` attributes and the page title, before it is shown. If you change Georgian text in `index.html`, update its key in `js/i18n.js` too, or that string will stay in Georgian.
+The pages are written in Georgian. English and Russian text lives in `js/i18n.js`: each key is a Georgian string from `index.html` or a service page and its value is `[English, Russian]`. When `lang` is `en` or `ru`, the page swaps every matching text node, plus `alt`, `aria-label` and `title` attributes and the page title, before it is shown. If you change Georgian text in `index.html`, update its key in `js/i18n.js` too, or that string will stay in Georgian.
 
 ## Deploy
 

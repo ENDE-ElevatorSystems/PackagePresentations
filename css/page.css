@@ -1,0 +1,53 @@
+/* Page shell, sticky header and motion shared by every page */
+html,body{margin:0;height:auto!important;min-height:100%}
+body{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
+html[data-theme="light"],html[data-theme="light"] body{background:var(--surface-muted-color)}
+html[data-theme="dark"],html[data-theme="dark"] body{background:var(--footer-bg-color)}
+body{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+main[hidden],dc-if[hidden]{display:none!important}
+dc-if{display:contents}
+/* sticky top: logo bar + package switcher */
+dc-if[data-if^="is_"] > div:first-child > div:first-child{position:sticky;top:0;z-index:7}
+dc-if[data-if^="is_"] > div:first-child > div:nth-child(2){position:sticky;top:60px;z-index:6;background:inherit;padding-bottom:12px;margin-bottom:-12px}
+@keyframes edShine{0%{background-position:-120% 0}60%,100%{background-position:220% 0}}
+@keyframes edPulse{0%,100%{opacity:.7}50%{opacity:1}}
+.ed-shine{position:relative!important;overflow:hidden!important;isolation:isolate}
+.ed-shine::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.5) 50%,transparent 65%);background-size:220% 100%;background-repeat:no-repeat;animation:edShine 4s ease-in-out infinite}
+.ed-ray{animation:edPulse 3.5s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ed-shine::after,.ed-ray{animation:none}}
+
+/* ---------- motion (only when the user allows it) ---------- */
+@media (prefers-reduced-motion: no-preference){
+  :root{--ease-out:cubic-bezier(.22,1,.36,1);--ease-spring:cubic-bezier(.34,1.56,.64,1)}
+  /* scroll reveal */
+  .rv{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease-out),transform .7s var(--ease-out);transition-delay:var(--d,0ms)}
+  .rv.rv-pop{transform:scale(.85)}
+  .rv.rv-left{transform:translateX(-14px)}
+  .rv.in{opacity:1;transform:none}
+  /* screen change */
+  @keyframes edScreenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .screen-in{animation:edScreenIn .45s var(--ease-out) both}
+  /* header ornaments + logo */
+  @keyframes edLineL{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+  @keyframes edLogo{from{opacity:0;transform:translateY(-6px) scale(.96);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+  .hd-l svg{transform-origin:100% 50%;animation:edLineL .9s var(--ease-out) .15s both}
+  .hd-r svg{transform-origin:0 50%;animation:edLineL .9s var(--ease-out) .15s both}
+  .hd-logo{animation:edLogo .8s var(--ease-out) both}
+  /* hero phone float + glow */
+  @keyframes edFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-.6deg)}}
+  .float{animation:edFloat 5.5s ease-in-out infinite;will-change:transform}
+  /* sticky CTA */
+  @keyframes edCta{from{transform:translateY(110%);opacity:0}to{transform:none;opacity:1}}
+  .cta-in{animation:edCta .7s var(--ease-out) .5s both}
+  /* tab pill slide */
+  .pill-move{transition:transform .42s var(--ease-spring)}
+  /* tap feedback */
+  main button,main a{transition:transform .18s var(--ease-out),filter .18s,background-color .25s,color .25s}
+  main button:active,main a:active{transform:scale(.97)}
+  /* accordion */
+  @keyframes edOpen{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .acc-open{animation:edOpen .35s var(--ease-out) both}
+  /* numbered badges pulse once when revealed */
+  @keyframes edBadge{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  .rv.in .badge-pop{animation:edBadge .55s var(--ease-spring) calc(var(--d,0ms) + 120ms) both}
+}
